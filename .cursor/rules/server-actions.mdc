@@ -1,0 +1,19 @@
+---
+description: Server Actions and API route patterns
+globs: src/actions/**/*.ts,src/app/api/**/*.ts
+alwaysApply: false
+---
+
+# Server Actions & API
+
+```typescript
+"use server";
+// 1. Zod safeParse
+// 2. sqlRead / sqlWrite (Supabase Postgres) — not Supabase .from()
+// 3. @supabase/* only for Auth / Storage in those flows
+// 3. Enquiries: ruheqalam.create_enquiry() — never insert plaintext PII
+// 4. Log server-side; friendly message to client
+```
+
+- Keep-alive: `GET /api/cron/keep-alive?secret=` === `CRON_SECRET`.
+- Studio: validate `STUDIO_ACCESS_TOKEN` before writes.

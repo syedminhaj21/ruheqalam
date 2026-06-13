@@ -1,0 +1,29 @@
+---
+description: Supabase-hosted Postgres, ruheqalam schema, native SQL via postgres driver, Vault encryption, read/write pools. No ORMs.
+alwaysApply: false
+---
+# Database Architecture (Supabase + Native SQL)
+
+**Supabase** is the infrastructure host (managed Postgres, Vault, Auth, Storage). **No Drizzle/Prisma.**
+
+## Data access split
+
+| Layer | Tool | Use |
+|-------|------|-----|
+| SQL queries | `postgres` (`sqlRead` / `sqlWrite` in `src/lib/db.ts`) | Gallery, search, enquiries, studio metadata |
+| Auth sessions | `@supabase/ssr` + `@supabase/supabase-js` | Middleware, route protection, user sessions |
+| File uploads | Supabase Storage (`src/lib/supabase/storage.ts`) or Cloudinary (studio) | Media buckets |
+
+**Never** use Supabase JS `.from()` for `ruheqalam` table CRUD — use tagged SQL only.
+
+## Schema (`ruheqalam`)
+
+- `bigint` identity PKs (string in URLs)
+- PII via `ruheqalam.create_enquiry()` + Vault `db_encryption_key`
+- Migrations: `supabase/migrations/001_ruheqalam_schema.sql`
+
+## Connection strings
+
+- `DATABASE_URL_RW` — Supabase **transaction pooler** (port **6543**), user `rq_read_write`
+- `DATABASE_URL_RO` — read-only role connection
+- `NEXT_PUBLIC_SUPABASE_URL` / `ANON_KEY` / `SERVICE_ROLE_KEY` — Auth & Storage SDK

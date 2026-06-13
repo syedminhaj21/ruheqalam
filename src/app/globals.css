@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  --cream-light: #fbf9f4;
+  --oatmeal-muted: #f4efe6;
+  --brand-gold: #c5a86b;
+  --brand-bronze: #8c6a3a;
+  --brand-taupe: #8c826e;
+}
+
+@theme inline {
+  --color-cream-light: var(--cream-light);
+  --color-oatmeal-muted: var(--oatmeal-muted);
+  --color-brand-gold: var(--brand-gold);
+  --color-brand-bronze: var(--brand-bronze);
+  --color-brand-taupe: var(--brand-taupe);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--cream-light);
+  color: var(--brand-bronze);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+[dir="rtl"] body {
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+}
+
+/* Brand serif utility */
+.brand-serif {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  letter-spacing: 0.5px;
+}
+
+/* Logo gradient ring - Premium copper to bronze gradient
+   Thinner, more consistent ring with a strict 3px gap around the logo
+*/
+.logo-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  padding: 3px; /* strict 3px gap between ring and logo asset */
+  background: linear-gradient(
+    135deg,
+    #d4944f 0%,      /* Bright metallic copper */
+    #c37e3a 25%,     /* Warm copper */
+    #a86f33 50%,     /* Rich copper-bronze blend */
+    #8c6a3a 75%,     /* Deep bronze-copper (title color) */
+    #2a261d 100%     /* Deep espresso bronze */
+  );
+  box-shadow: 0 2px 8px rgba(42, 38, 29, 0.12);
+  transition: transform 0.25s ease;
+  overflow: hidden; /* prevent bulging and uneven edges */
+  line-height: 0; /* remove baseline spacing for images */
+}
+
+.logo-ring:hover {
+  transform: scale(1.015);
+}
+
+.logo-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: white;
+  padding: 0; /* no inner padding so visible gap is exactly 3px */
+  box-shadow: inset 0 2px 4px rgba(42, 38, 29, 0.06);
+  overflow: hidden;
+}
+
+/* Ensure images inside the ring do not introduce layout gaps */
+.logo-inner img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

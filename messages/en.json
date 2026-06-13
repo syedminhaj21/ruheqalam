@@ -1,0 +1,40 @@
+{
+  "meta": {
+    "title": "Ruheqalam — Art Portfolio",
+    "description": "Contemporary art gallery by Ruheqalam"
+  },
+  "nav": {
+    "home": "Gallery",
+    "contact": "Contact",
+    "enquiry": "Enquiry"
+  },
+  "home": {
+    "title": "Gallery",
+    "subtitle": "Explore visual artifacts",
+    "empty": "No artworks available yet."
+  },
+  "search": {
+    "placeholder": "Search artworks…",
+    "noResults": "No matches found"
+  },
+  "art": {
+    "back": "Back to gallery",
+    "enquire": "Enquire about this piece",
+    "tags": "Tags"
+  },
+  "enquiry": {
+    "title": "Send an enquiry",
+    "subtitle": "We respond to every message.",
+    "name": "Your name",
+    "email": "Email address",
+    "message": "Your message",
+    "submit": "Send enquiry",
+    "sending": "Sending…",
+    "generalTitle": "General enquiry",
+    "contextTitle": "Enquire about {title}"
+  },
+  "contact": {
+    "title": "Contact us",
+    "subtitle": "Questions, commissions, or collaborations."
+  }
+}

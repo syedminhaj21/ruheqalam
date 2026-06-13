@@ -1,0 +1,14 @@
+---
+description: Core Ruheqalam conventions — Supabase infrastructure, native SQL, Next.js App Router.
+alwaysApply: false
+---
+# Ruheqalam Core Standards
+
+- **Supabase**: database host, Vault, Auth (`@supabase/ssr`), Storage. Not an ORM.
+- **SQL**: `sqlRead` / `sqlWrite` from `src/lib/db.ts` — no Drizzle/Prisma/Supabase `.from()` for app tables.
+- Routes: `src/app/[locale]/` (en/ar), admin `/studio/gateway`.
+- Env: `src/config/env.ts` (Zod). See `docs/environment-setup.md`.
+- **Never render `price`** on public UI.
+- Server Actions: Zod + `sqlWrite`; public reads via `sqlRead`.
+- Search: 300ms debounce; `ruheqalam.search_art_pieces`.
+- Media: 3 images + 1 video per artwork.

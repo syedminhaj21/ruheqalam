@@ -1,0 +1,12 @@
+---
+description: next-intl and RTL layout conventions
+globs: src/components/**/*.tsx,src/app/**/*.tsx,messages/**/*.json
+alwaysApply: false
+---
+
+# i18n & RTL
+
+- Locales: `en` (LTR), `ar` (RTL). Set `dir` on the locale layout wrapper.
+- Copy lives in `messages/{locale}.json` — add keys to **both** files.
+- Prefer `ms-*` / `me-*` over `ml-*` / `mr-*`.
+- Drawer panels use `ms-auto` so they anchor to the inline-end in both directions.

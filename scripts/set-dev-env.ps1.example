@@ -1,0 +1,21 @@
+# Copy to set-dev-env.ps1, fill in values, then:  . .\scripts\set-dev-env.ps1
+
+$env:NEXT_PUBLIC_SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co"
+$env:NEXT_PUBLIC_SUPABASE_ANON_KEY = "YOUR_ANON_KEY"
+$env:SUPABASE_SERVICE_ROLE_KEY = "YOUR_SERVICE_ROLE_KEY"
+
+$env:DATABASE_URL_RW = "postgresql://rq_read_write:PASSWORD@aws-0-REGION.pooler.supabase.com:6543/postgres"
+$env:DATABASE_URL_RO = "postgresql://rq_read_only:PASSWORD@db.PROJECT_REF.supabase.co:5432/postgres"
+
+$env:CLOUDINARY_CLOUD_NAME = "YOUR_CLOUD_NAME"
+$env:CLOUDINARY_API_KEY = "YOUR_API_KEY"
+$env:CLOUDINARY_API_SECRET = "YOUR_API_SECRET"
+
+$env:TELEGRAM_BOT_TOKEN = "123456789:AA..."
+$env:TELEGRAM_CHAT_ID = "-1001234567890"
+
+$env:RESEND_API_KEY = "re_..."
+$env:CRON_SECRET = "local-dev-cron-secret-min-16-chars"
+$env:STUDIO_ACCESS_TOKEN = "local-dev-studio-token-min-16-chars"
+
+Write-Host "Ruheqalam dev environment variables loaded for this PowerShell session."

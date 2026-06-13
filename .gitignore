@@ -27,6 +27,7 @@ yarn-error.log*
 # local env files
 .env*.local
 .env
+scripts/set-dev-env.ps1
 
 # vercel
 .vercel

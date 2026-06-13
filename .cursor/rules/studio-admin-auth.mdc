@@ -1,0 +1,129 @@
+---
+description: Studio admin authentication flow, authorization, and routing
+globs: src/app/[locale]/studio/**/*.tsx,src/lib/supabase/*.ts,src/actions/auth.ts
+alwaysApply: false
+---
+
+# Studio Admin Authentication & Authorization Flow
+
+## Routing
+
+- **URL**: `/en/studio/gateway` or `/ar/studio/gateway` (localized admin routes)
+- **File**: `src/app/[locale]/studio/gateway/page.tsx`
+- **Access**: Admin-only (redirects non-admin to login)
+
+## Authentication Flow (Step-by-step)
+
+### 1. Unauthenticated User (No session)
+
+```
+GET /en/studio/gateway
+  ↓ (Page server renders)
+  ↓ supabase.auth.getUser() → null
+  ↓ isStudioAdmin(null) → false
+  ↓ Render: StudioLoginForm
+  └─→ User submits email + password
+```
+
+### 2. User Submits Credentials
+
+```
+StudioLoginForm (client)
+  ↓ "use client" component
+  ↓ onSubmit → formAction(FormData)
+  ↓ Calls: signIn (Server Action in src/actions/auth.ts)
+```
+
+### 3. Server Action: signIn
+
+```
+"use server"
+  ↓ Parse email/password via Zod
+  ↓ supabase.auth.signInWithPassword(email, password)
+  ↓ Supabase Auth validates credentials
+  ↓ ✓ Success: Session cookie set automatically by @supabase/ssr
+  ↓ ✓ Return: { success: true, message: "Signed in successfully." }
+  └─→ Client receives success
+```
+
+### 4. Client Refreshes Page
+
+```
+StudioLoginForm (useEffect)
+  ↓ if (state.success)
+  ↓ router.refresh() → SSR cache invalidated
+  ↓ GET /en/studio/gateway (again)
+```
+
+### 5. Admin Check (Authorized)
+
+```
+Page server renders (fresh)
+  ↓ supabase.auth.getUser() → User { email, app_metadata: { role: "admin" } }
+  ↓ isStudioAdmin(user) → checks app_metadata.role === "admin"
+  ↓ ✓ true
+  ↓ Query database for art_pieces (sqlRead)
+  ↓ Render: Studio Console (Create, Inventory, Localization)
+```
+
+### 6. Non-Admin User (Wrong Account)
+
+```
+Page server renders
+  ↓ supabase.auth.getUser() → User { email: "user@example.com", app_metadata: {} }
+  ↓ isStudioAdmin(user) → false (no admin role)
+  ↓ Render: StudioLoginForm + Warning
+  ├─→ "You are signed in as user@example.com."
+  ├─→ "Sign in with the studio administrator account to access this portal."
+  └─→ User must sign out and log in with admin account
+```
+
+## Authorization Logic
+
+```typescript
+// src/lib/supabase/server.ts
+export function isStudioAdmin(user: User | null) {
+  if (!user) return false;
+  const role = (user.app_metadata as { role?: string })?.role;
+  return role === 'admin';
+}
+```
+
+**Admin is determined by**: `user.app_metadata.role === "admin"` (set in Supabase Auth via SQL update).
+
+## Header Studio Portal Button
+
+- **Shown to**: Admin users only
+- **Logic**: `Header.tsx` calls `isStudioAdmin()`, passes `isAdmin` prop to `HeaderClient`
+- **HeaderClient**: renders dropdown menu only when `isAdmin === true`
+- **Links**: `/en/studio/gateway#create`, `/en/studio/gateway#inventory`, `/en/studio/gateway#localization`
+
+## Session Management
+
+- **Cookie Storage**: Supabase session cookies (managed by `@supabase/ssr`)
+- **Middleware**: `src/middleware.ts` calls `updateSession()` on every request to refresh session state
+- **Page Level**: Each page calls `supabase.auth.getUser()` to read current user
+- **Sign Out**: `signOut` Server Action clears Supabase session
+
+## Key Files
+
+| File                                        | Purpose                                           |
+| ------------------------------------------- | ------------------------------------------------- |
+| `src/app/[locale]/studio/gateway/page.tsx`  | Admin console page (auth guard + render logic)    |
+| `src/actions/auth.ts`                       | `signIn` / `signOut` Server Actions               |
+| `src/lib/supabase/server.ts`                | `isStudioAdmin(user)` helper                      |
+| `src/components/studio/StudioLoginForm.tsx` | Login UI (client)                                 |
+| `src/components/layout/Header.tsx`          | Server header (reads user, calls `isStudioAdmin`) |
+| `src/components/layout/HeaderClient.tsx`    | Client header (renders admin menu conditionally)  |
+| `src/middleware.ts`                         | Session refresh + locale routing                  |
+
+## Setting Up Admin
+
+1. Create user in Supabase Auth (Dashboard → Authentication → Users)
+2. Run SQL to promote to admin:
+   ```sql
+   UPDATE auth.users
+   SET raw_app_meta_data = raw_app_meta_data || '{"role":"admin"}'::jsonb
+   WHERE id = '<user-id>';
+   ```
+3. User can now sign in at `/en/studio/gateway` and access the admin console

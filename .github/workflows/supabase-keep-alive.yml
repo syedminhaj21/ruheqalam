@@ -1,0 +1,16 @@
+name: Supabase Database Keep-Alive Cron
+
+on:
+  schedule:
+    - cron: "0 6 * * 1,4"
+  workflow_dispatch:
+
+jobs:
+  ping_db:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Invoke Next.js Secure Keep-Alive API
+        run: |
+          curl -X GET "https://ruheqalam.art/api/cron/keep-alive?secret=${{ secrets.PRODUCTION_CRON_SECRET }}" \
+            -H "Accept: application/json" \
+            --fail || exit 1

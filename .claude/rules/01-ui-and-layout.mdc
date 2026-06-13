@@ -1,0 +1,38 @@
+---
+description: Design constraints, Tailwind brand tokens, responsive breakpoints, header logo, and admin studio UI.
+alwaysApply: false
+---
+# UI Engineering, Responsive Layout, and Branding
+
+## Brand tokens (Tailwind v4 `@theme` in `globals.css`)
+
+- `bg-cream-light` — `#FBF9F4` (body canvas)
+- `bg-oatmeal-muted` — `#F4EFE6` (cards, panels)
+- `brand-gold` — `#C5A86B` (buttons, focus, highlights)
+- `brand-bronze` — `#2A261D` (titles, body text)
+- `brand-taupe` — `#8C826E` (muted copy)
+
+Default body: `bg-cream-light text-brand-bronze`. **Never render `price`** on public UI.
+
+## Header (`src/components/layout/Header.tsx`)
+
+- No plaintext "Ruheqalam" title in the nav.
+- Logo via `next/image` inside `next/link` → `href="/"`.
+- Asset: `/public/images/logo.png` (48×48; `h-10 w-10` mobile, `md:h-12 md:w-12` desktop).
+
+## Responsive grids
+
+- Mobile: `grid-cols-1`, touch targets `min-h-[48px]`, full-width inputs/buttons.
+- Tablet `md:`: `md:grid-cols-2`.
+- Desktop `lg:`: gallery `lg:grid-cols-3`, section padding `p-6 lg:p-12`.
+
+## Studio gateway (`/studio/gateway`)
+
+- Split pane: metadata sidebar (includes hidden-from-public `price` field) + Cloudinary dropzone.
+- Dropzone: `bg-cream-light border-dashed border-2 border-brand-gold/60 rounded-2xl p-8`.
+- Queue exactly **3 images + 1 video** before publish.
+- Protected with Supabase admin role (set via `app_metadata.role = "admin"`).
+
+## i18n / RTL
+
+- Use logical properties: `ps-*`, `pe-*`, `ms-*`, `me-*`.
